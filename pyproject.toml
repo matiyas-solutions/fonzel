@@ -4,12 +4,17 @@ authors = [
     { name = "Matiyas Solutions LLP", email = "business@matiyas.com"}
 ]
 description = "Fonzel"
-requires-python = ">=3.10"
+requires-python = ">=3.14,<3.15"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
-    # "frappe~=15.0.0" # Installed and managed by bench.
+    # Installed and managed by bench.
 ]
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.60.0,<17.0.0"
+erpnext = ">=16.50.0,<17.0.0"
+hrms = ">=16.60.0,<17.0.0"
 
 [build-system]
 requires = ["flit_core >=3.4,<4"]

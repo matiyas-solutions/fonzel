@@ -171,9 +171,9 @@ after_install = "fonzel.install.after_install"
 # Overriding Methods
 # ------------------------------
 #
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "fonzel.event.get_events"
-# }
+override_whitelisted_methods = {
+	"erpnext.setup.doctype.company.company.get_billing_shipping_address": "fonzel.company_address.get_billing_shipping_address"
+}
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,

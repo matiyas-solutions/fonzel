@@ -182,11 +182,11 @@ def get_data(filters):
 
             manufacturing_cost -= (freight_charge + transportation_charge + operating_cost)
 
-            labour_cost = frappe.db.get_value(
-                "Purchase Invoice",
-                {"docstatus": 1, "project": s.project},
-                "SUM(grand_total)"
-            ) or 0
+            labour_cost = frappe.db.sql("""
+                SELECT SUM(grand_total)
+                FROM `tabPurchase Invoice`
+                WHERE docstatus = 1 AND project = %s
+            """, (s.project,))[0][0] or 0
 
             other_expenses = frappe.db.sql("""
                 SELECT SUM(total_sanctioned_amount)

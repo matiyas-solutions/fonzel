@@ -5,3 +5,14 @@
 tags
 node_modules
 __pycache__
+
+# PWA build output: frontend/custom-build.cjs copies these from hrms and vite builds
+# into fonzel/public/frontend + fonzel/www/hrms.html. `bench build` regenerates them.
+fonzel/public/frontend/
+fonzel/www/hrms.html
+frontend/src/
+frontend/public/
+frontend/jsconfig.json
+frontend/ionic.config.json
+frontend/tailwind.config.*
+frontend/postcss.config.*

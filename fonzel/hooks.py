@@ -40,7 +40,10 @@ required_apps = ["erpnext", "hrms"]
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-doctype_js = {"Journal Entry" : "public/js/journal_entry.js"}
+doctype_js = {
+	"Journal Entry": "public/js/journal_entry.js",
+	"Expense Claim": "public/js/expense_claim.js",
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -141,6 +144,13 @@ after_install = "fonzel.install.after_install"
 # 		"on_trash": "method"
 # 	}
 # }
+
+doc_events = {
+	"Expense Claim": {
+		"validate": "fonzel.receipt_ocr.api.validate_scanned_receipts",
+		"on_update": "fonzel.receipt_ocr.api.attach_scanned_receipts",
+	},
+}
 
 # Scheduled Tasks
 # ---------------

@@ -146,6 +146,9 @@ after_install = "fonzel.install.after_install"
 # }
 
 doc_events = {
+	"Work Order": {
+		"validate": "fonzel.work_order.validate_disabled_bom_items",
+	},
 	"Expense Claim": {
 		"validate": "fonzel.receipt_ocr.api.validate_scanned_receipts",
 		"on_update": "fonzel.receipt_ocr.api.attach_scanned_receipts",

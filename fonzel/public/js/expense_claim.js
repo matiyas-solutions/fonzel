@@ -69,11 +69,10 @@ window.fonzel_receipt_scanner = {
 		const row = this.get_empty_row(frm) || frm.add_child("expenses");
 		const set = (field, value) => frappe.model.set_value(row.doctype, row.name, field, value);
 
-		// Order matters: the description goes in before the expense type, whose handler only
-		// fills an *empty* description. The amount goes last: its handler sets the sanctioned
-		// amount and recalculates totals, taxes and company-currency values.
+		// The description is left to the employee: OCR text makes a poor one. The amount goes
+		// last: its handler sets the sanctioned amount and recalculates totals, taxes and
+		// company-currency values.
 		if (data.expense_date) await set("expense_date", data.expense_date);
-		if (data.description) await set("description", data.description);
 		await set("fonzel_receipt", data.file_url);
 		if (data.expense_type_suggestion) await set("expense_type", data.expense_type_suggestion);
 		if (data.amount) await set("amount", data.amount);
@@ -101,7 +100,7 @@ window.fonzel_receipt_scanner = {
 		if (data.needs_review) {
 			warnings.push(
 				__(
-					"The receipt could not be read reliably ({0}% confidence). Check the amount, date and description against the receipt before submitting.",
+					"The receipt could not be read reliably ({0}% confidence). Check the amount, date and expense type against the receipt before submitting.",
 					[confidence]
 				)
 			);

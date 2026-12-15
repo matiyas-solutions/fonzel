@@ -102,7 +102,7 @@ def scan_receipt(file_url: str, expense_claim: str | None = None) -> dict:
 	if not result.expense_type_suggestion:
 		result.expense_type_suggestion = engine.match_expense_type(
 			result.vendor_name or "", result.description or ""
-		)
+		) or engine.default_expense_type()
 
 	data = result.as_dict()
 	data["file_url"] = file_doc.file_url

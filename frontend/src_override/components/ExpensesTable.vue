@@ -176,6 +176,27 @@
 		</template>
 	</CustomIonModal>
 
+	<!-- fonzel: phones choose between the camera and a saved image/PDF -->
+	<div
+		v-if="isSourcePickerOpen"
+		class="fixed inset-0 z-[10000] flex flex-col justify-end bg-black/50"
+		@click.self="isSourcePickerOpen = false"
+	>
+		<div class="flex flex-col gap-2 rounded-t-lg bg-white p-4 pb-6">
+			<Button size="md" variant="solid" @click="chooseSource(true)">
+				<template #prefix><FeatherIcon name="camera" class="h-4 w-4" /></template>
+				{{ __("Take photo") }}
+			</Button>
+			<Button size="md" variant="subtle" @click="chooseSource(false)">
+				<template #prefix><FeatherIcon name="file" class="h-4 w-4" /></template>
+				{{ __("Choose file") }}
+			</Button>
+			<Button size="md" variant="ghost" @click="isSourcePickerOpen = false">
+				{{ __("Cancel") }}
+			</Button>
+		</div>
+	</div>
+
 	<!-- fonzel: desktop webcam capture (phones use the native camera via <input capture>) -->
 	<div
 		v-if="isCameraOpen"
@@ -238,6 +259,7 @@ const isFirstRender = ref(false)
 const scannerEnabled = ref(false)
 const isScanning = ref(false)
 const isCameraOpen = ref(false)
+const isSourcePickerOpen = ref(false)
 const cameraVideo = ref(null)
 let cameraStream = null
 
@@ -287,8 +309,18 @@ function pickFile(useCamera = false) {
 	input.click()
 }
 
+// Called straight from a tap, so the browser allows the file dialog to open
+function chooseSource(useCamera) {
+	isSourcePickerOpen.value = false
+	pickFile(useCamera)
+}
+
 async function openScanner() {
-	if (isMobileDevice() || !navigator.mediaDevices?.getUserMedia) return pickFile(true)
+	if (isMobileDevice()) {
+		isSourcePickerOpen.value = true
+		return
+	}
+	if (!navigator.mediaDevices?.getUserMedia) return pickFile()
 
 	try {
 		cameraStream = await navigator.mediaDevices.getUserMedia({
@@ -390,7 +422,6 @@ async function handleReceipt(rawFile) {
 		// Pre-fill a new expense item and let the employee review it in the modal
 		expenseItem.value = {
 			expense_date: result.expense_date || dayjs().format("YYYY-MM-DD"),
-			description: result.description || "",
 			expense_type: result.expense_type_suggestion || "",
 			amount: result.amount || 0,
 			sanctioned_amount: result.amount || 0,
@@ -436,7 +467,7 @@ function showScanWarnings(result) {
 	} else if (result.needs_review || !result.amount) {
 		notify(
 			__("Please verify the scanned receipt"),
-			__("The receipt could not be read reliably. Check the amount, date and description.")
+			__("The receipt could not be read reliably. Check the amount, date and expense type.")
 		)
 	} else {
 		notify(__("Receipt scanned"), __("Please check the details before adding."), "success")

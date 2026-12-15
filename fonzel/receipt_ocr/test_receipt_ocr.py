@@ -15,6 +15,7 @@ from fonzel.receipt_ocr.engine import (
 	HeuristicFieldExtractor,
 	TesseractProvider,
 	build_llm_model_string,
+	default_expense_type,
 	get_ocr_provider,
 	match_expense_type,
 )
@@ -278,6 +279,13 @@ class TestHelpers(IntegrationTestCase):
 		self.assertEqual(match_expense_type(claim_types[0], ""), claim_types[0])
 		self.assertIsNone(match_expense_type("zzz-nonexistent-vendor", ""))
 		self.assertIsNone(match_expense_type("", ""))
+
+	def test_default_expense_type(self):
+		if not frappe.db.exists("Expense Claim Type", "Others") and not frappe.db.exists(
+			"Expense Claim Type", "Other"
+		):
+			frappe.get_doc({"doctype": "Expense Claim Type", "expense_type": "Others"}).insert()
+		self.assertIn(default_expense_type(), ("Other", "Others"))
 
 	def test_extraction_prompt_text_vs_vision(self):
 		text_prompt = engine._build_extraction_prompt(receipt_text="GRAND TOTAL 9.00")

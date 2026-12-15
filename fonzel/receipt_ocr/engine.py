@@ -925,6 +925,15 @@ def get_field_extractor() -> BaseFieldExtractor:
 	return HeuristicFieldExtractor()
 
 
+def default_expense_type() -> str | None:
+	"""The catch-all claim type used when nothing better matches ("Other" or HRMS's default
+	"Others"). The employee can still change it before saving."""
+	for name in ("Other", "Others"):
+		if found := frappe.db.get_value("Expense Claim Type", name, "name"):
+			return found
+	return None
+
+
 def match_expense_type(vendor_name: str, description: str) -> str | None:
 	"""Suggest an Expense Claim Type whose name appears in the vendor/description.
 	Returns None when there's no confident match (a blank is better than a wrong default)."""

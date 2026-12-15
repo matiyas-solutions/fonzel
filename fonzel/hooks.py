@@ -40,7 +40,10 @@ required_apps = ["erpnext", "hrms"]
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-doctype_js = {"Journal Entry" : "public/js/journal_entry.js"}
+doctype_js = {
+	"Journal Entry": "public/js/journal_entry.js",
+	"Expense Claim": "public/js/expense_claim.js",
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -142,6 +145,16 @@ after_install = "fonzel.install.after_install"
 # 	}
 # }
 
+doc_events = {
+	"Work Order": {
+		"validate": "fonzel.work_order.validate_disabled_bom_items",
+	},
+	"Expense Claim": {
+		"validate": "fonzel.receipt_ocr.api.validate_scanned_receipts",
+		"on_update": "fonzel.receipt_ocr.api.attach_scanned_receipts",
+	},
+}
+
 # Scheduled Tasks
 # ---------------
 
@@ -171,9 +184,9 @@ after_install = "fonzel.install.after_install"
 # Overriding Methods
 # ------------------------------
 #
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "fonzel.event.get_events"
-# }
+override_whitelisted_methods = {
+	"erpnext.setup.doctype.company.company.get_billing_shipping_address": "fonzel.company_address.get_billing_shipping_address"
+}
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,

@@ -11,6 +11,17 @@ dependencies = [
     # Installed and managed by bench.
 ]
 
+[project.optional-dependencies]
+# Receipt scanning (fonzel/receipt_ocr) works without these: the default RapidOCR provider,
+# PDF rendering (pypdfium2) and the LLM client (litellm) all come with Frappe.
+# Only needed for: the Tesseract provider (also needs the `tesseract-ocr` system package)
+# and HEIC photos. Install with: bench pip install -e "apps/fonzel[ocr]"
+# Google Document AI / Azure need google-cloud-documentai / azure-ai-formrecognizer.
+ocr = [
+    "pytesseract",
+    "pillow-heif",
+]
+
 [tool.bench.frappe-dependencies]
 frappe = ">=16.60.0,<17.0.0"
 erpnext = ">=16.50.0,<17.0.0"

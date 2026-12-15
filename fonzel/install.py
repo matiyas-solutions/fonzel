@@ -2,6 +2,7 @@ import frappe
 
 POST_INSTALL_PATCHES = [
     "journal_entry",
+    "receipt_ocr_fields",
 ]
 
 def after_install():

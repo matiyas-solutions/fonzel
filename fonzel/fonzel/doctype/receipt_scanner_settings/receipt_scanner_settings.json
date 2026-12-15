@@ -1,0 +1,195 @@
+{
+ "actions": [],
+ "creation": "2026-12-07 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "ocr_provider",
+  "column_break_main",
+  "privacy_note",
+  "tesseract_section",
+  "extraction_method",
+  "cloud_section",
+  "api_endpoint",
+  "column_break_cloud",
+  "api_key",
+  "llm_section",
+  "llm_provider",
+  "llm_model",
+  "column_break_llm",
+  "llm_api_key",
+  "llm_base_url",
+  "behaviour_section",
+  "review_threshold",
+  "max_scans_per_hour",
+  "column_break_behaviour",
+  "detect_duplicates"
+ ],
+ "fields": [
+  {
+   "default": "0",
+   "description": "Show a \"Scan Receipt\" action on Expense Claims in Desk and in the Frappe HR mobile app",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enable Receipt Scanning"
+  },
+  {
+   "default": "RapidOCR",
+   "depends_on": "enabled",
+   "description": "How the receipt is read. RapidOCR and Tesseract run on this server for free: RapidOCR comes with Frappe and reads phone photos best; Tesseract needs the tesseract-ocr system package. The others send the receipt to an external service.",
+   "fieldname": "ocr_provider",
+   "fieldtype": "Select",
+   "label": "OCR Provider",
+   "mandatory_depends_on": "enabled",
+   "options": "RapidOCR\nTesseract\nVision LLM\nGoogle Document AI\nAzure Document Intelligence"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.enabled && !['RapidOCR', 'Tesseract'].includes(doc.ocr_provider)",
+   "fieldname": "privacy_note",
+   "fieldtype": "HTML",
+   "options": "<div class=\"alert alert-warning small\">Receipt images are sent to the selected external provider for processing. Make sure this is acceptable under your data protection policy.</div>"
+  },
+  {
+   "depends_on": "eval:doc.enabled && ['RapidOCR', 'Tesseract'].includes(doc.ocr_provider)",
+   "fieldname": "tesseract_section",
+   "fieldtype": "Section Break",
+   "label": "Reading the Text"
+  },
+  {
+   "default": "Heuristic",
+   "description": "How the date, amount and shop are picked out of the text RapidOCR / Tesseract reads. Heuristic is free and offline. LLM is more accurate but sends the receipt text to the LLM below.",
+   "fieldname": "extraction_method",
+   "fieldtype": "Select",
+   "label": "Field Extraction",
+   "options": "Heuristic\nLLM"
+  },
+  {
+   "depends_on": "eval:doc.enabled && ['Google Document AI', 'Azure Document Intelligence'].includes(doc.ocr_provider)",
+   "fieldname": "cloud_section",
+   "fieldtype": "Section Break",
+   "label": "Cloud Provider"
+  },
+  {
+   "description": "Azure: the resource endpoint URL. Google: the processor resource name (projects/…/locations/…/processors/…). Google authenticates with GOOGLE_APPLICATION_CREDENTIALS on the server.",
+   "fieldname": "api_endpoint",
+   "fieldtype": "Data",
+   "label": "Endpoint / Processor"
+  },
+  {
+   "fieldname": "column_break_cloud",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.ocr_provider == 'Azure Document Intelligence'",
+   "fieldname": "api_key",
+   "fieldtype": "Password",
+   "label": "API Key"
+  },
+  {
+   "depends_on": "eval:doc.enabled && (doc.ocr_provider == 'Vision LLM' || (['RapidOCR', 'Tesseract'].includes(doc.ocr_provider) && doc.extraction_method == 'LLM'))",
+   "fieldname": "llm_section",
+   "fieldtype": "Section Break",
+   "label": "LLM"
+  },
+  {
+   "default": "OpenAI",
+   "fieldname": "llm_provider",
+   "fieldtype": "Select",
+   "label": "LLM Provider",
+   "options": "OpenAI\nGoogle Gemini\nAnthropic\nOpenAI-Compatible"
+  },
+  {
+   "description": "Leave blank for the provider's default (gpt-4o-mini, gemini-2.5-flash, claude-haiku-4-5). Vision LLM needs an image-capable model.",
+   "fieldname": "llm_model",
+   "fieldtype": "Data",
+   "label": "LLM Model"
+  },
+  {
+   "fieldname": "column_break_llm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "llm_api_key",
+   "fieldtype": "Password",
+   "label": "LLM API Key"
+  },
+  {
+   "depends_on": "eval:doc.llm_provider == 'OpenAI-Compatible'",
+   "description": "e.g. http://localhost:11434/v1 for Ollama",
+   "fieldname": "llm_base_url",
+   "fieldtype": "Data",
+   "label": "LLM Base URL"
+  },
+  {
+   "depends_on": "enabled",
+   "fieldname": "behaviour_section",
+   "fieldtype": "Section Break",
+   "label": "Behaviour"
+  },
+  {
+   "default": "70",
+   "description": "Below this confidence the employee is asked to verify the scanned values",
+   "fieldname": "review_threshold",
+   "fieldtype": "Percent",
+   "label": "Ask to Verify Below (Confidence)"
+  },
+  {
+   "default": "30",
+   "description": "Per user. 0 = no limit. Protects paid providers from runaway costs.",
+   "fieldname": "max_scans_per_hour",
+   "fieldtype": "Int",
+   "label": "Max Scans per Hour",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_behaviour",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "description": "Warn when the same receipt, or the same date and amount, was already claimed",
+   "fieldname": "detect_duplicates",
+   "fieldtype": "Check",
+   "label": "Warn About Duplicate Receipts"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-07 16:44:47.391580",
+ "modified_by": "Administrator",
+ "module": "Fonzel",
+ "name": "Receipt Scanner Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
